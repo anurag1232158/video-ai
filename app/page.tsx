@@ -1,65 +1,87 @@
-import Image from "next/image";
-
+"use client";
+import { useState } from "react";
+import "../public/style.css"
+import "../public/script.js"
 export default function Home() {
+  const [prompt, setPrompt] = useState("");
+  const [minutes, setMinutes] = useState(5);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  async function generate() {
+    if (!prompt.trim()) return;
+    setLoading(true);
+    setVideoUrl("");
+    try {
+      const res = await fetch("/api/generate-video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          script: prompt,
+          minutes,
+        }),
+      });
+      const data = await res.json();
+      if (data.video) {
+        setVideoUrl(data.video);
+      } else {
+        alert(data.error || "Error generating video");
+      }
+    } catch (err) {
+      alert("Something went wrong");
+    }
+    setLoading(false);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+<div className="container py-4 bg-light">
+  <div className="row g-4">
+
+    {/* LEFT SIDE */}
+    <div className="col-lg-6">
+      <div className="card shadow-lg border-0 rounded-3 p-3">
+        <div className="card-body">
+          <h1 className="fw-bold text-danger text-center fs-5 mb-4"> Hello Team</h1>
+          <div className="mb-3">
+            <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Enter topic (e.g. AI kya hai)" className="form-control" rows={4}  />
+          </div>
+          <div className="mb-3">
+            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="form-select">
+              <option value={3}>3 Minutes</option>
+              <option value={5}>5 Minutes</option>
+              <option value={8}>8 Minutes</option>
+              <option value={10}>10 Minutes</option>
+            </select>
+          </div>
+          <div className="d-grid">
+            <button onClick={generate} className="btn btn-primary btn-sm" disabled={loading}>
+             {loading ? (
+             <> <span className="spinner-border spinner-border-sm me-2" role="status" />  Generating... </>
+              ) : ( "Generate Now")}
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
-  );
+
+    {/* RIGHT SIDE */}
+    <div className="col-lg-6">
+      {videoUrl && (
+        <div className="card shadow-lg border-0 rounded-3 p-3 h-100">
+          <div className="card-body d-flex flex-column align-items-center justify-content-center">
+            <h3 className="fw-semibold text-success mb-3"> ✅ Final Video Ready </h3>
+            <video src={videoUrl} controls className="w-100 rounded-3 mb-3" style={{ maxHeight: "320px", objectFit: "cover" }}/>
+            <a  href={videoUrl} download="video.mp4" className="btn btn-success btn-sm w-100">
+             ⬇ Download Full Video
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+</>
+ );
 }

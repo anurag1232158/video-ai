@@ -1,3 +1,0 @@
-file 'C:/Ncpl_Anurag/Lerning/ai-video/temp/clip0.mp4'
-file 'C:/Ncpl_Anurag/Lerning/ai-video/temp/clip1.mp4'
-file 'C:/Ncpl_Anurag/Lerning/ai-video/temp/clip2.mp4'
